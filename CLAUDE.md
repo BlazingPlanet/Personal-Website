@@ -24,7 +24,7 @@ Personal portfolio site for Trevor Taylor, aerospace engineer. Showcases rocketr
 - `public/resume.pdf` — public resume PDF (phone number intentionally removed)
 
 ## Projects
-Current: Early Rocket Experiment (high school K-class build, 2019); SRM Build + Test; TVC Rocket + Launch Pad.
+Current: Early Rocket Experiment (high school K-class build, 2019); SRM Build & Test; TVC Rocket (file/URL id is still `tvc-rocket-launch-pad`); Launch Pad (placeholder page, ongoing upgrades).
 Future: Tripoli Level 1 and Level 2 certification builds.
 Plan: each project as a Markdown file in an Astro content collection, with its own detail page linked from the Projects list.
 

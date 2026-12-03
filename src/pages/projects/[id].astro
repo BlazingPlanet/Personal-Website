@@ -253,6 +253,22 @@ const { Content } = await render(project);
     font-size: 1.45rem;
   }
 
+  /* "Jump to:" row of links to sections further down the page: <nav class="jump-to"> in the Markdown */
+  .prose :global(.jump-to) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.1rem;
+    margin-bottom: 0.5rem;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    background: #f3f4f6;
+    font-size: 0.95rem;
+  }
+
+  .prose :global(.jump-to span) {
+    color: #666;
+  }
+
   .prose :global(h2:first-child) {
     margin-top: 0;
   }

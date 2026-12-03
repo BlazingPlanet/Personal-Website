@@ -1,13 +1,25 @@
 ---
-title: TVC Rocket + Launch Pad
-summary: Thrust-vector-controlled rocket with an integrated launch system.
+title: TVC Rocket
+summary: Finless thrust-vector-controlled rocket with a custom flight computer.
 cover: ../../assets/media/tvc-cover-flight4-liftoff.jpg
 coverAlt: The TVC rocket lifting off its launch pad as the tower arm swings clear, with exhaust smoke spreading across the ground
 startDate: 2026
 endDate: 2026
+# Show first in the Projects list and dropdown
+order: 1
 ---
 
 <!-- DRAFT: all text on this page is a stand-in for Trevor to rewrite. -->
+
+<nav class="jump-to" aria-label="On this page">
+<span>Jump to:</span>
+<a href="#current-design">Current Design</a>
+<a href="#flight-computer">Flight Computer</a>
+<a href="#development">Development</a>
+<a href="#flight-1">Flight Tests</a>
+<a href="#whats-next">What's Next</a>
+<a href="#media-gallery">Media Gallery</a>
+</nav>
 
 ## Overview
 
@@ -31,8 +43,8 @@ control systems, or PCB design; the flight computer, its firmware, the control l
 learned and built along the way.
 
 In four test flights so far, the rocket has progressed from a prototype launched off a hobby rail to
-a refined vehicle flying from a fully automated launch pad with remote ignition and retracting
-tower arms. This page starts with the current design, and the [Development](#development) section below follows
+a refined vehicle flying from a fully automated [launch pad](/projects/launch-pad) with remote
+ignition and retracting tower arms. This page starts with the current design, and the [Development](#development) section below follows
 that progression. Work is ongoing, focused on solving a vibration problem,
 tuning the controller, and redesigning the parachute ejection system.
 

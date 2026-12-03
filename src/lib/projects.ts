@@ -3,13 +3,16 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type Project = CollectionEntry<'projects'>;
 export type ProjectDate = Project['data']['startDate'];
 
-// Newest first: ongoing projects (no end date) on top, then by most recent end date,
-// with start date as the tiebreaker.
+// Projects with an `order` in their frontmatter come first (lowest number first). The rest are
+// newest first: ongoing projects (no end date) on top, then by most recent end date, with start
+// date as the tiebreaker.
 export async function getProjects(): Promise<Project[]> {
   const projects = await getCollection('projects');
+  const order = (p: Project) => p.data.order ?? Infinity;
   const endTime = (p: Project) => p.data.endDate?.date.getTime() ?? Infinity;
   return projects.sort(
     (a, b) =>
+      (order(a) === order(b) ? 0 : order(a) < order(b) ? -1 : 1) ||
       endTime(b) - endTime(a) ||
       b.data.startDate.date.getTime() - a.data.startDate.date.getTime(),
   );

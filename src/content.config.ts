@@ -30,6 +30,9 @@ const projects = defineCollection({
       // Which part of the cover photo to keep when it's cropped: "center" (default), "top",
       // "bottom", or a CSS object-position value like "center 30%"
       coverPosition: z.string().default('center'),
+      // Optional manual position in the Projects list and dropdown: projects with an order come
+      // first (1, then 2, ...); the rest follow, sorted by date
+      order: z.number().optional(),
     }),
 });
 
