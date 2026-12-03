@@ -9,5 +9,3 @@ Source code for my personal website, showcasing my aerospace engineering and roc
 - [Astro](https://astro.build) static site framework
 - Hosted on GitHub Pages, deployed automatically with GitHub Actions
 - Domain and email routing through Cloudflare
-
-## Running locally
