@@ -32,6 +32,7 @@ Plan: each project as a Markdown file in an Astro content collection, with its o
 - Page-specific styles go in scoped `<style>` blocks; shared styles in `global.css`
 - Keep the site fully static (no server code); contact is via mailto link
 - Images go through `astro:assets` for optimization
+- 3D models (e.g. KiCad GLB exports) go in `public/media/` and are shown with Google's `<model-viewer>` (loaded from jsDelivr by `src/pages/projects/[id].astro` only on pages that use it). Compress with gltf-transform 4.2.1 in two steps: `optimize in.glb mid.glb --compress false --instance false --simplify false --texture-compress false --palette false`, then `draco mid.glb out.glb --quantize-position 20`. Palette, meshopt, and default 14-bit quantization all damage PCB silkscreen/copper layers
 - Videos: short clips are converted with ffmpeg (installed via winget) to small H.264 .mp4 files in `public/media/`; long videos go on YouTube. Never commit raw .mov originals; they live outside the repo in `C:\Users\trevo\OneDrive\Desktop\Personal_Website_Media`
 
 ## Working with Trevor

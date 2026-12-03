@@ -26,26 +26,26 @@ computer to stay upright, measuring its orientation 200 times per second and gim
 correct any attitude error.
 
 I started this project in the summer of 2026. My professional work is in structural analysis and I wanted
-to dive into some uncharted engineering territory. When I began, I had no background in embedded software or
-control systems; the flight computer, its firmware, the control loop, and the launch pad were all
+to dive into some uncharted engineering territory. When I began, I had no background in embedded software, 
+control systems, or PCB design; the flight computer, its firmware, the control loop, and the launch pad were all
 learned and built along the way.
 
 In four test flights so far, the rocket has progressed from a prototype launched off a hobby rail to
 a refined vehicle flying from a fully automated launch pad with remote ignition and retracting
-tower arms. The sections below follow that progression chronologically, so earlier designs come
-first. Development is ongoing, focused on solving a vibration problem,
+tower arms. This page starts with the current design, and the [Development](#development) section below follows
+that progression. Work is ongoing, focused on solving a vibration problem,
 tuning the controller, and redesigning the parachute ejection system.
 
 </div>
 </div>
 
-## Design
+## Current Design
 
 <div class="media-row">
 <div>
 
 - **Microcontroller:** STM32F411CEU6 programmed in C
-- **Sensors:** ISM330DHCX 6-axis IMU (±8 g, ±1000 °/s) and BMP280 barometer
+- **Sensors:** ISM330DHCX 6-axis IMU (±8 g, ±1000 °/s) and BME280 barometer
 - **Data Logging:** 16 MB SPI flash recording the full vehicle state every control cycle
 - **Attitude Estimation:** Quaternion-based Mahony filter
 - **Altitude Estimation:** 3-state Kalman filter (altitude, vertical velocity, accelerometer bias)
@@ -56,8 +56,8 @@ two SG90 servos
 - **Flight Logic:** State machine that detects launch, burnout, and apogee, with a backup ejection
   timer
 - **Flight Simulation Software:** OpenRocket
-- **Recovery:** Spring-loaded parachute ejection released by a servo-driven latch
-  ([details below](#recovery-system))
+- **Recovery:** Moving to pyrotechnic parachute ejection, fired from the new flight computer's pyro
+  channels (the original spring-loaded system is covered [below](#spring-loaded-recovery-system))
 - **Post-Flight Tools:** Python decoder that turns binary flash logs into plots and a 3D attitude
   replay
 - **Flight Software:** Source code on [GitHub](https://github.com/BlazingPlanet/TVC-Flight-Software)
@@ -77,35 +77,30 @@ recovery system, and nose cone were all designed and printed in-house.
 
 <p class="caption"><em>Exploded view of the rocket (TVC mount, servos, and springs not shown)</em></p>
 
-### Recovery System
+### Flight Computer
 
-<div class="media-row">
-<div>
+The current flight computer is a custom PCB, designed in KiCad and currently being manufactured by
+JLCPCB. It replaces the perfboard builds covered under Development and will be mounted on rubber
+isolators to keep vibration out of the IMU.
 
-![CAD of the spring-loaded recovery system, labeled: spring attachment points, guide rails, pusher cup holding the parachute, latch, servo mount, and servo](../../assets/media/tvc-recovery-cad-labeled-v3.png)
-
-<p class="caption"><em>Recovery system (springs not shown)</em></p>
-
-</div>
-<div>
-
-The first iteration of the recovery system is spring-loaded. Springs stretched between the upper
-attachment points and the pusher cup pull the cup forward along the guide rails, pushing the nose
-cone off and drawing the parachute out behind it. Until apogee, a latch hooked onto a catch at the
-bottom of the pusher cup holds everything closed; at apogee, the servo swings into the latch's hook
-arm and releases it.
-
-The system deployed the parachute on flights 1 and 3. On flight 2, a poorly packed parachute
-combined with the low apogee left it no time to unfurl. On flight 4, the parachute never deployed even though the flight
-log shows the servo actuated, so the release mechanism most likely jammed. That reliability problem
-is why the next version moves to pyrotechnic ejection.
-
-</div>
+<div class="model-3d">
+<model-viewer src="/media/tvc-fc-pcb-3d.glb" alt="Interactive 3D model of the custom flight computer PCB" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1000" rotation-per-second="20deg" shadow-intensity="0.7" exposure="1.1" field-of-view="18deg" camera-target="0m 0.004m 0m" camera-orbit="30deg 60deg 0.22m" data-phone-orbit="30deg 60deg 0.28m" loading="lazy" interaction-prompt="none">
+<button slot="hotspot-mcu" class="hotspot" data-position="-0.0141 0.0053 -0.0016" data-normal="0 1 0" data-visibility-attribute="visible" data-label="STM32 microcontroller" aria-label="STM32 microcontroller"></button>
+<button slot="hotspot-imu" class="hotspot" data-position="0.0036 0.0024 0.0115" data-normal="0 1 0" data-visibility-attribute="visible" data-label="IMU" aria-label="IMU"></button>
+<button slot="hotspot-baro" class="hotspot" data-position="0.0090 0.0024 -0.0013" data-normal="0 1 0" data-visibility-attribute="visible" data-label="Barometer" aria-label="Barometer"></button>
+<button slot="hotspot-flash" class="hotspot" data-position="0.0164 0.0038 -0.0124" data-normal="0 1 0" data-visibility-attribute="visible" data-label="Flash Memory" aria-label="Flash Memory"></button>
+<button slot="hotspot-terminals" class="hotspot" data-position="0.0035 0.0095 -0.0368" data-normal="0 1 0" data-visibility-attribute="visible" data-label="Pyro channel terminals" aria-label="Pyro channel terminals"></button>
+</model-viewer>
 </div>
 
-## Flight Computer
+<p class="caption"><em>Interactive 3D model: drag to rotate, click then scroll to zoom (pinch on phones)</em></p>
 
-### V1
+## Development
+
+Development so far, in order: two perfboard flight computers, the original spring-loaded recovery
+system, and four test flights.
+
+### Flight Computer V1
 
 <div class="media-row two-media">
 <div>
@@ -134,7 +129,7 @@ from.
 </div>
 </div>
 
-### V2
+### Flight Computer V2
 
 <div class="media-row two-media">
 <div>
@@ -162,7 +157,31 @@ mounts.
 </div>
 </div>
 
-## Flight Tests
+### Spring-Loaded Recovery System
+
+<div class="media-row">
+<div>
+
+![CAD of the spring-loaded recovery system, labeled: spring attachment points, guide rails, pusher cup holding the parachute, latch, servo mount, and servo](../../assets/media/tvc-recovery-cad-labeled-v3.png)
+
+<p class="caption"><em>Recovery system (springs not shown)</em></p>
+
+</div>
+<div>
+
+The first iteration of the recovery system was spring-loaded. Springs stretched between the upper
+attachment points and the pusher cup pull the cup forward along the guide rails, pushing the nose
+cone off and drawing the parachute out behind it. Until apogee, a latch hooked onto a catch at the
+bottom of the pusher cup holds everything closed; at apogee, the servo swings into the latch's hook
+arm and releases it.
+
+The system deployed the parachute on flights 1 and 3. On flight 2, a poorly packed parachute
+combined with the low apogee left it no time to unfurl. On flight 4, the parachute never deployed even though the flight
+log shows the servo actuated, so the release mechanism most likely jammed. That reliability problem
+is why the next version moves to pyrotechnic ejection.
+
+</div>
+</div>
 
 ### Flight 1
 
@@ -295,8 +314,8 @@ direction for the next version.
 
 ## What's Next
 
-- **Custom PCB with vibration isolation.** Moving the flight computer from perfboard to a custom
-  PCB, mounted on rubber isolators to keep vibration out of the IMU.
+- **First flights on the custom PCB.** Assembling and bench testing the new flight computer, then
+  flying it on its vibration isolators.
 - **Pyrotechnic parachute ejection.** Replacing the custom spring-loaded ejection mechanism, which
   was prone to jamming, with a standard pyro-based system.
 
