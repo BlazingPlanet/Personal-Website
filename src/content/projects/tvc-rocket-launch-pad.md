@@ -333,7 +333,7 @@ direction for the next version.
 
 ## Media Gallery
 
-<div class="gallery">
+<div class="gallery carousel">
 <figure>
 
 ![An STM32 Nucleo board and breadboard wired to the two-servo TVC mount on a desk](../../assets/media/tvc-bench-test-nucleo.jpg)

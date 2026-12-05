@@ -60,7 +60,7 @@ Arduino-compatible microcontroller.
 
 ## Media Gallery
 
-<div class="gallery">
+<div class="gallery carousel">
 <figure>
 
 ![Trevor preparing propellant ingredients in a pot](../../assets/media/Mixing_1.jpg)

@@ -208,6 +208,109 @@ const { Content } = await render(project);
       document.head.appendChild(script);
     }
   </script>
+
+  <script>
+    // Scrolling media gallery: <div class="gallery carousel"> in the Markdown. The photos sit in one
+    // row that drifts slowly left on its own and loops forever. Arrow buttons step one photo at a
+    // time, and it can be swiped on phones. Drifting pauses while the mouse is over it, and for a
+    // few seconds after a swipe or arrow click.
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const SPEED = 25; // drift speed, pixels per second
+
+    document.querySelectorAll<HTMLElement>('.gallery.carousel').forEach((track) => {
+      const originals = [...track.children] as HTMLElement[];
+      if (!originals.length) return;
+
+      // Wrap the row so the arrow buttons can sit on top of its edges
+      const wrap = document.createElement('div');
+      wrap.className = 'carousel-wrap';
+      track.before(wrap);
+      wrap.append(track);
+
+      // A copy of the photos on each side lets the row loop forever in both directions: when the
+      // view drifts into a copy, it jumps back by one set, which looks identical
+      const copies = () =>
+        originals.map((f) => {
+          const c = f.cloneNode(true) as HTMLElement;
+          c.setAttribute('aria-hidden', 'true');
+          c.inert = true;
+          return c;
+        });
+      track.prepend(...copies());
+      track.append(...copies());
+
+      const setWidth = () => originals[0].offsetLeft - (track.firstElementChild as HTMLElement).offsetLeft;
+      const stepWidth = () =>
+        originals.length > 1 ? originals[1].offsetLeft - originals[0].offsetLeft : originals[0].offsetWidth;
+      const wrapAround = () => {
+        const w = setWidth();
+        if (track.scrollLeft < w * 0.5) track.scrollLeft += w;
+        else if (track.scrollLeft > w * 1.5) track.scrollLeft -= w;
+      };
+      track.scrollLeft = setWidth(); // start at the first real photo
+
+      let pos = track.scrollLeft; // exact position (the browser rounds scrollLeft)
+      let holdUntil = 0; // drifting paused until this time
+      let settleUntil = 0; // no loop jumps until this time (a jump would cut off a smooth scroll)
+      let hovering = false, touching = false, onScreen = false, last = 0;
+      const now = () => performance.now();
+
+      const step = (dir: number) => {
+        wrapAround();
+        holdUntil = now() + 4000;
+        settleUntil = now() + 800;
+        track.scrollBy({ left: dir * stepWidth(), behavior: reduceMotion ? 'auto' : 'smooth' });
+      };
+      for (const dir of [-1, 1]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'carousel-btn ' + (dir < 0 ? 'prev' : 'next');
+        b.setAttribute('aria-label', dir < 0 ? 'Previous photo' : 'Next photo');
+        b.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${
+          dir < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'
+        }" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        b.addEventListener('click', () => step(dir));
+        wrap.append(b);
+      }
+
+      wrap.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });
+      wrap.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hovering = false; });
+      track.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+      const endTouch = () => {
+        touching = false;
+        holdUntil = now() + 3000;
+        settleUntil = now() + 1500; // let the swipe's momentum finish first
+      };
+      track.addEventListener('touchend', endTouch);
+      track.addEventListener('touchcancel', endTouch);
+      track.addEventListener('wheel', () => { holdUntil = now() + 3000; settleUntil = now() + 800; }, { passive: true });
+
+      const frame = (t: number) => {
+        if (!onScreen) return;
+        const dt = Math.min((t - last) / 1000, 0.1);
+        last = t;
+        if (!touching && now() > settleUntil) wrapAround();
+        if (reduceMotion || hovering || touching || now() < holdUntil) {
+          pos = track.scrollLeft;
+        } else {
+          if (Math.abs(track.scrollLeft - pos) > 2) pos = track.scrollLeft; // moved by a jump or the visitor
+          pos += SPEED * dt;
+          track.scrollLeft = pos;
+        }
+        requestAnimationFrame(frame);
+      };
+
+      // Only run while the gallery is on screen
+      new IntersectionObserver(([entry]) => {
+        const wasOnScreen = onScreen;
+        onScreen = entry.isIntersecting;
+        if (onScreen && !wasOnScreen) {
+          last = performance.now();
+          requestAnimationFrame(frame);
+        }
+      }).observe(wrap);
+    });
+  </script>
 </BaseLayout>
 
 <style>
@@ -424,6 +527,72 @@ const { Content } = await render(project);
     }
   }
 
+  /* Scrolling gallery: <div class="gallery carousel">. Same photos and captions, in one row that
+     drifts left (script at the top of this file adds the looping and the arrow buttons).
+     --tile is the photo width. */
+  .prose :global(.carousel-wrap) {
+    --tile: 220px;
+    position: relative;
+    margin: 1rem 0 1.75rem;
+  }
+
+  .prose :global(.gallery.carousel) {
+    display: flex;
+    gap: 1rem;
+    margin: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Fade the photos out at the left and right edges */
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  }
+
+  .prose :global(.gallery.carousel::-webkit-scrollbar) {
+    display: none;
+  }
+
+  .prose :global(.gallery.carousel figure) {
+    flex: 0 0 var(--tile, 220px);
+  }
+
+  .prose :global(.carousel-btn) {
+    position: absolute;
+    /* Centered on the photos (3:4, so their height is 4/3 of --tile), not on photos + captions */
+    top: calc(var(--tile) * 2 / 3);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: #1a1a1a;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: background 0.15s;
+  }
+
+  .prose :global(.carousel-btn:hover) {
+    background: #fff;
+  }
+
+  .prose :global(.carousel-btn.prev) {
+    left: 0.25rem;
+  }
+
+  .prose :global(.carousel-btn.next) {
+    right: 0.25rem;
+  }
+
+  @media (max-width: 480px) {
+    .prose :global(.carousel-wrap) {
+      --tile: 170px;
+    }
+  }
+
   /* Interactive 3D model: <div class="model-3d"><model-viewer ...></model-viewer></div> */
   .prose :global(.model-3d) {
     position: relative;
@@ -532,6 +701,11 @@ const { Content } = await render(project);
     margin-top: -0.75rem;
     font-size: 0.9rem;
     color: #666;
+  }
+
+  /* Center a caption under a single full-width image (side-by-side media rows already center theirs) */
+  .prose :global(p:has(> img:only-child) + .caption) {
+    text-align: center;
   }
 
   /* YouTube embeds: paste the iframe into the Markdown and it scales to the column width. */

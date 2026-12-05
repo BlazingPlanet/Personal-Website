@@ -19,6 +19,7 @@ Personal portfolio site for Trevor Taylor, aerospace engineer. Showcases rocketr
 - `src/data/highlights.ts` — list of items in the Home page Highlights section (rendered by `src/components/Highlights.astro`). Highlights are photos and short silent looping clips only; longer videos and build/process photos go on the project pages
 - `src/assets/media/` — Highlights photos; `public/media/` — converted Highlights videos (.mp4) and their poster .jpg
 - `scripts/export_flight_plots.py` — redraws TVC flight log plots for the website (not part of the build). Reads the decoder and captures from `C:\dev\TVC-Flight-Software` without modifying that repo; output goes to `public/media/`
+- `scripts/render_pcb_spin.mjs` — renders the Home page Highlights clip of the PCB spinning (`public/media/tvc-fc-pcb-spin.mp4` + poster) from the 3D model with headless Chrome and ffmpeg (not part of the build; needs `npm run dev` running, and don't edit site files while it renders or the dev server reload stops it)
 - `src/pages/contact.astro` — Contact page
 - `src/assets/headshot.jpg` — photo, rendered with `Image` from `astro:assets`
 - `public/resume.pdf` — public resume PDF (phone number intentionally removed)

@@ -36,7 +36,10 @@ for (const h of highlights) {
         )}
         <figcaption>
           {h.project ? (
-            <a href={`/projects/${h.project}`} title={`Go to ${projectTitles.get(h.project)}`}>
+            <a
+              href={`/projects/${h.project}${h.section ? `#${h.section}` : ''}`}
+              title={`Go to ${projectTitles.get(h.project)}`}
+            >
               {h.caption} →
             </a>
           ) : (

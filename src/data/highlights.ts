@@ -8,9 +8,12 @@ import type { ImageMetadata } from 'astro';
 //   shown while it loads). They play silently on repeat, like a GIF. width/height are the clip's
 //   pixel size, which reserves the right amount of space before it loads.
 // - `project` is a file name from src/content/projects/ (without .md) and adds a link to that page.
+//   `section` (optional) jumps to a heading on that page: the heading text in lowercase with
+//   dashes, e.g. "Flight Computer" -> 'flight-computer'.
 export type Highlight = {
   caption: string;
   project?: string;
+  section?: string;
 } & (
   | { type: 'photo'; image: ImageMetadata; alt: string }
   | { type: 'clip'; src: string; poster: string; width: number; height: number }
@@ -34,5 +37,16 @@ export const highlights: Highlight[] = [
     height: 1280,
     caption: 'SRM Static Fire',
     project: 'srm-build-test',
+  },
+  {
+    // Turntable render of the KiCad 3D model (the boards are still being manufactured)
+    type: 'clip',
+    src: '/media/tvc-fc-pcb-spin.mp4',
+    poster: '/media/tvc-fc-pcb-spin.jpg',
+    width: 720,
+    height: 1280,
+    caption: 'Custom Flight Computer',
+    project: 'tvc-rocket-launch-pad',
+    section: 'flight-computer',
   },
 ];
